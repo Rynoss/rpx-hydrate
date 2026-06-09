@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>rpx-hydrate — example</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 0 auto; padding: 2rem; line-height: 1.6; }
+    section { border: 1px solid #ddd; border-radius: 10px; padding: 1.25rem; margin: 1.5rem 0; }
+    .spacer { height: 80vh; color: #999; display: grid; place-items: center; font-style: italic; }
+    /* Reserve space so lazily-loaded content does not shift the page (CLS). */
+    .counter { min-height: 120px; font-size: 2rem; font-weight: 700; }
+    .video-poster, iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
+    .video-poster { background: #000; color: #fff; display: grid; place-items: center; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>rpx-hydrate</h1>
+  <p>Each section loads its JavaScript only when its trigger fires. Open the
+     Network tab (filter: JS) and scroll / click to watch the modules load.</p>
+
+  <!--
+    THE ENTIRE API IS THREE DATA ATTRIBUTES:
+
+      data-rpx-load     WHEN to load:  visible | interaction | idle | load
+      data-rpx-module   WHAT to load:  URL of a JS module (its default export is run)
+      data-rpx-media    optional:      only load on screens matching this media query
+  -->
+
+  <div class="spacer">scroll down ↓</div>
+
+  <!-- Loads when it scrolls into view. -->
+  <section class="counter"
+           data-rpx-load="visible"
+           data-rpx-module="/example/components/counter.js"
+           data-target="12480">
+    <span data-count>0</span>+ customers
+  </section>
+
+  <div class="spacer">keep scrolling ↓</div>
+
+  <!-- Loads on the first click / tap. The heavy embed is added only on demand. -->
+  <section data-rpx-load="interaction"
+           data-rpx-module="/example/components/video.js"
+           data-youtube="dQw4w9WgXcQ">
+    <div class="video-poster">▶ Click to load video</div>
+  </section>
+
+  <!-- Loads only on narrow screens. On a wide screen this module never loads. -->
+  <section data-rpx-load="load"
+           data-rpx-media="(max-width: 768px)"
+           data-rpx-module="/example/components/mobile-note.js">
+    <p data-note>Wide screen: this module never loaded. Resize narrow to load it.</p>
+  </section>
+
+  <!--
+    Run from the repo root:   python3 -m http.server
+    then open:                http://localhost:8000/example/
+  -->
+  <script type="module" src="/src/index.js"></script>
+</body>
+</html>
